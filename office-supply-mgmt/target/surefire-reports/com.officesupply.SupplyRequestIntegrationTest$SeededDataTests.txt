@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.officesupply.SupplyRequestIntegrationTest$SeededDataTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.351 s -- in com.officesupply.SupplyRequestIntegrationTest$SeededDataTests

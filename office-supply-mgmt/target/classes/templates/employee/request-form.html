@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('New Supply Request')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container mt-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> New Supply Request</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div id="alertArea"></div>
+                    <form id="requestForm">
+                        <div class="mb-3">
+                            <label for="itemName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="itemName" name="itemName" placeholder="e.g., Pens, Notebooks, Staplers" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="1" value="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks (optional)</label>
+                            <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Any additional notes..."></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-send"></i> Submit Request
+                            </button>
+                            <a th:href="@{/employee/requests}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script>
+document.getElementById('requestForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const data = {
+        itemName: document.getElementById('itemName').value.trim(),
+        quantity: parseInt(document.getElementById('quantity').value),
+        remarks: document.getElementById('remarks').value.trim() || null
+    };
+    document.getElementById('submitBtn').disabled = true;
+    fetch('/api/requests', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(res => {
+        if (res.ok) {
+            document.getElementById('alertArea').innerHTML = '<div class="alert alert-success">Request submitted successfully! Redirecting...</div>';
+            setTimeout(() => window.location.href = '/employee/requests', 1500);
+        } else {
+            return res.json().then(err => {
+                let msg = err.message || 'Failed to submit request';
+                if (err.fieldErrors) msg = Object.values(err.fieldErrors).join(', ');
+                document.getElementById('alertArea').innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+                document.getElementById('submitBtn').disabled = false;
+            });
+        }
+    })
+    .catch(err => {
+        document.getElementById('alertArea').innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+        document.getElementById('submitBtn').disabled = false;
+    });
+});
+</script>
+</body>
+</html>

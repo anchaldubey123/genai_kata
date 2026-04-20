@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('My Requests')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container mt-4 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="bi bi-clock-history"></i> My Requests</h2>
+        <a th:href="@{/employee/requests/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New Request
+        </a>
+    </div>
+    <div class="table-responsive mt-3">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Remarks</th>
+                    <th>Status</th>
+                    <th>Processed By</th>
+                    <th>Rejection Reason</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="req, iter : ${requests}">
+                    <td th:text="${iter.count}">1</td>
+                    <td th:text="${req.itemName}">Pens</td>
+                    <td th:text="${req.quantity}">5</td>
+                    <td th:text="${req.remarks ?: '-'}">-</td>
+                    <td>
+                        <span th:if="${req.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                        <span th:if="${req.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                        <span th:if="${req.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                    </td>
+                    <td th:text="${req.processedByName ?: '-'}">-</td>
+                    <td th:text="${req.rejectionReason ?: '-'}">-</td>
+                    <td th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy HH:mm')}">-</td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(requests)}" class="text-muted text-center mt-4">
+            <i class="bi bi-inbox display-6"></i><br>
+            No requests yet. <a th:href="@{/employee/requests/new}">Submit your first request!</a>
+        </p>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
